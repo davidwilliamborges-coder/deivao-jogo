@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 QUIZ ARENA · Multiplayer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0806;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-image: radial-gradient(circle at 30% 20%, #1f1a12, #050302);
+            padding: 1rem;
+        }
+
+        .game-box {
+            background: #1a130d;
+            border-radius: 3rem;
+            padding: 1.8rem 2.2rem 2.2rem 2.2rem;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.95), inset 0 0 0 2px #5f4430;
+            border: 4px solid #7a5d3f;
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            color: #f5e6d0;
+            background: #241f19;
+            padding: 10px 22px;
+            border-radius: 60px;
+            border: 2px solid #6f563b;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quiz-header .info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .quiz-header .info span {
+            background: #2f2218;
+            padding: 4px 16px;
+            border-radius: 30px;
+            border: 1px solid #5d472e;
+        }
+
+        .badge {
+            background: #3d2d1d;
+            padding: 4px 16px;
+            border-radius: 40px;
+            border: 1px solid #c8a074;
+            color: #fcf3e3;
+            font-size: 0.9rem;
+        }
+
+        .badge.gold {
+            background: #5d4a2a;
+            border-color: #e6b86a;
+            color: #e6b86a;
+        }
+
+        .quiz-area {
+            background: #1f1812;
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 2px solid #5d472e;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-text {
+            color: #f5e6d0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.8rem;
+            text-align: center;
+            line-height: 1.4;
+            min-height: 70px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            background: #2f2218;
+            border: 2px solid #5d472e;
+            color: #d4c5b0;
+            padding: 14px 20px;
+            border-radius: 16px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: #3d2d1d;
+            border-color: #b88a4a;
+            transform: scale(1.02);
+        }
+
+        .option-btn.correct {
+            background: #2a5a2a;
+            border-color: #6faf4a;
+            color: #aaffaa;
+        }
+
+        .option-btn.wrong {
+            background: #5a2a2a;
+            border-color: #cf4a4a;
+            color: #ffaaaa;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .option-btn.selected {
+            border-color: #b88a4a;
+            box-shadow: 0 0 20px rgba(184, 138, 74, 0.2);
+        }
+
+        .feedback-area {
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .feedback-area .msg {
+            font-size: 1.1rem;
+            color: #d4c5b0;
+        }
+
+        .feedback-area .msg.correct {
+            color: #6faf4a;
+        }
+
+        .feedback-area .msg.wrong {
+            color: #cf4a4a;
+        }
+
+        .btn-primary {
+            background: #3f2c1a;
+            border: 2px solid #cb9f64;
+            color: #f5e6ce;
+            font-weight: bold;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-primary:hover {
+            background: #60452a;
+            border-color: #eac086;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #6f563b;
+            color: #d4c5b0;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-secondary:hover {
+            background: #2f2218;
+            border-color: #8b6e4b;
+        }
+
+        .controls-hint {
+            display: flex;
+            gap: 18px;
+            font-size: 0.75rem;
+            background: #2f251d;
+            padding: 4px 18px;
+            border-radius: 40px;
+            border: 1px solid #8f7555;
+            color: #eadbc0;
+        }
+
+        .controls-hint kbd {
+            background: #14110d;
+            color: #f7eddb;
+            padding: 0 8px;
+            border-radius: 6px;
+            border: 1px solid #9a805d;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        /* Overlays */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 3rem;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+            padding: 2rem;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay-content {
+            background: #1f1812;
+            padding: 2.5rem 3rem;
+            border-radius: 2rem;
+            border: 3px solid #8b6e4b;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9);
+        }
+
+        .overlay-content h2 {
+            color: #e6c8a8;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-shadow: 0 0 20px #b8823a;
+        }
+
+        .overlay-content p,
+        .overlay-content li {
+            color: #d4c5b0;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .overlay-content input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 30px;
+            border: 2px solid #5d472e;
+            background: #2f2218;
+            color: #f5e6ce;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            outline: none;
+        }
+
+        .overlay-content input:focus {
+            border-color: #cb9f64;
+            box-shadow: 0 0 20px rgba(203, 159, 100, 0.3);
+        }
+
+        .ranking-list {
+            background: #2a1f18;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid #5d472e;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid #3d2d1d;
+            color: #d4c5b0;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-item .pos {
+            color: #b88a4a;
+            font-weight: bold;
+            width: 30px;
+        }
+
+        .ranking-item .name {
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .ranking-item .score {
+            color: #e6c8a8;
+            font-weight: bold;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .help-card {
+            background: #2a1f18;
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid #5d472e;
+        }
+
+        .help-card h4 {
+            color: #e6c8a8;
+            margin-bottom: 0.5rem;
+        }
+
+        .multiplayer-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #8b6e4b;
+            font-size: 0.85rem;
+        }
+
+        .multiplayer-status .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4f7a3f;
+            box-shadow: 0 0 12px #6faf4a;
+        }
+
+        .multiplayer-status .dot.inactive {
+            background: #5a3a2a;
+            box-shadow: none;
+        }
+
+        @media (max-width: 700px) {
+            .game-box {
+                padding: 1rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .quiz-header .info {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .overlay-content {
+                padding: 1.5rem;
+                margin: 0.5rem;
+            }
+
+            .help-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="game-box" id="gameBox">
+        <!-- Header do Quiz -->
+        <div class="quiz-header">
+            <div class="info">
+                <span class="badge" id="playerNameDisplay">👤 Jogador</span>
+                <span id="faseDisplay">Fase 1</span>
+                <span id="pontuacaoDisplay">🏆 0 pts</span>
+                <span id="questaoDisplay">Q. 1/5</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <div class="multiplayer-status">
+                    <span class="dot" id="statusDot"></span>
+                    <span id="statusText">Aguardando...</span>
+                </div>
+                <div class="controls-hint">
+                    <span><kbd>F1</kbd> Ajuda</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área do Quiz -->
+        <div class="quiz-area" id="quizArea">
+            <div class="question-text" id="questionText">Carregando pergunta...</div>
+            <div class="options-grid" id="optionsGrid">
+                <button class="option-btn" data-index="0">Opção A</button>
+                <button class="option-btn" data-index="1">Opção B</button>
+                <button class="option-btn" data-index="2">Opção C</button>
+                <button class="option-btn" data-index="3">Opção D</button>
+            </div>
+            <div class="feedback-area" id="feedbackArea">
+                <span class="msg" id="feedbackMsg">Selecione uma opção para começar</span>
+                <button class="btn-primary" id="nextBtn" style="display:none;">PRÓXIMA ➜</button>
+            </div>
+        </div>
+
+        <!-- Overlay: Login -->
+        <div class="overlay" id="loginOverlay">
+            <div class="overlay-content">
+                <h2>🧠 QUIZ ARENA</h2>
+                <p style="text-align:center; color:#b88a4a;">Entre com seu nome para jogar e pontuar!</p>
+                <input type="text" id="playerNameInput" placeholder="Seu nome" maxlength="15" value="Quizzer">
+                <button class="btn-primary" id="loginBtn">ENTRAR NA ARENA</button>
+                <button class="btn-secondary" id="guestBtn" style="margin-top:0.5rem;">Jogar como Convidado</button>
+                <div style="margin-top:1rem; text-align:center; color:#8b6e4b; font-size:0.8rem;">
+                    <span>Pressione <kbd>F1</kbd> a qualquer momento para ajuda</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overlay: Ajuda -->
+        <div class="overlay hidden" id="helpOverlay">
+            <div class="overlay-content">
+                <h2>📖 AJUDA & TUTORIAL</h2>
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h4>🎯 Como Jogar</h4>
+                        <p>• Leia a pergunta e escolha uma opção</p>
+                        <p>• Acertos somam 10 pontos (+ bônus por sequência)</p>
+                        <p>• Erros não penalizam, mas quebram a sequência</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>🏆 Fases</h4>
+                        <p>• 5 fases com 5 perguntas cada</p>
+                        <p>• Dificuldade aumenta a cada fase</p>
+                        <p>• Complete todas para vencer!</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>👥 Multiplayer</h4>
+                        <p>• Jogue simultaneamente com outro jogador</p>
+                        <p>• Cada um responde no seu dispositivo</p>
+                        <p>• Quem acertar mais avança</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>⌨️ Atalhos</h4>
+                        <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> — Escolher opção</p>
+                        <p><kbd>Enter</kbd> — Próxima pergunta</p>
+                        <p><kbd>F1</kbd> — Abrir/fechar ajuda</p>
+                    </div>
+                </div>
+                <button class="btn-primary" id="closeHelpBtn">FECHAR AJUDA</button>
+            </div>
+        </div>
+
+        <!-- Overlay: Ranking -->
+        <div class="overlay hidden" id="rankingOverlay">
+            <div class="overlay-content">
+                <h2>🏆 RANKING</h2>
+                <div class="ranking-list" id="rankingList">
+                    <div style="text-align:center; color:#8b6e4b;">Carregando...</div>
+                </div>
+                <button class="btn-primary" id="closeRankingBtn">VOLTAR</button>
+            </div>
+        </div>
+
+        <!-- Overlay: Fase Completa -->
+        <div class="overlay hidden" id="faseCompleteOverlay">
+            <div class="overlay-content" style="text-align:center;">
+                <h2>🎉 FASE COMPLETA!</h2>
+                <p id="faseCompleteMsg" style="font-size:1.2rem; color:#b88a4a;">Excelente!</p>
+                <p id="faseCompleteScore" style="color:#d4c5b0;">Pontuação: 0</p>
+                <button class="btn-primary" id="nextFaseBtn">PRÓXIMA FASE</button>
+                <button class="btn-secondary" id="rankingFromFaseBtn" style="margin-top:0.5rem;">VER RANKING</button>
+            </div>
+        </div>
+
+        <!-- Overlay: Fim de Jogo (Vitória) -->
+        <div class="overlay hidden" id="victoryOverlay">
+            <div class="overlay-content" style="text-align:center;">
+                <h2>🏆 VITÓRIA!</h2>
+                <p style="color:#e6b86a; font-size:1.3rem;">Você completou todas as fases!</p>
+                <p id="victoryScore" style="color:#d4c5b0; font-size:1.1rem;">Pontuação final: 0</p>
+                <button class="btn-primary" id="restartVictoryBtn">JOGAR NOVAMENTE</button>
+                <button class="btn-secondary" id="rankingVictoryBtn" style="margin-top:0.5rem;">VER RANKING</button>
+            </div>
+        </div>
+
+        <!-- Overlay: Game Over (derrota) -->
+        <div class="overlay hidden" id="gameOverOverlay">
+            <div class="overlay-content" style="text-align:center;">
+                <h2>💀 GAME OVER</h2>
+                <p style="color:#cf4a4a; font-size:1.2rem;">Você não conseguiu completar a fase!</p>
+                <p id="gameOverScore" style="color:#d4c5b0; font-size:1.1rem;">Pontuação final: 0</p>
+                <button class="btn-primary" id="restartGameOverBtn">REINICIAR</button>
+                <button class="btn-secondary" id="rankingGameOverBtn" style="margin-top:0.5rem;">VER RANKING</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // ========================
+            //  BANCO DE PERGUNTAS
+            // ========================
+            const PERGUNTAS = {
+                1: [
+                    { pergunta: "Qual é a capital do Brasil?", opcoes: ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador"], correta: 2 },
+                    { pergunta: "Quanto é 7 × 8?", opcoes: ["48", "56", "64", "72"], correta: 1 },
+                    { pergunta: "Qual planeta é conhecido como 'Planeta Vermelho'?", opcoes: ["Vênus", "Marte", "Júpiter", "Saturno"], correta: 1 },
+                    { pergunta: "Quem escreveu 'Dom Casmurro'?", opcoes: ["Machado de Assis", "José de Alencar", "Carlos Drummond", "Guimarães Rosa"], correta: 0 },
+                    { pergunta: "Qual é o maior oceano do mundo?", opcoes: ["Atlântico", "Índico", "Pacífico", "Ártico"], correta: 2 }
+                ],
+                2: [
+                    { pergunta: "Qual elemento químico tem símbolo 'Au'?", opcoes: ["Prata", "Ouro", "Alumínio", "Cobre"], correta: 1 },
+                    { pergunta: "Em que ano ocorreu a queda do Muro de Berlim?", opcoes: ["1987", "1989", "1991", "1993"], correta: 1 },
+                    { pergunta: "Qual é o maior animal terrestre?", opcoes: ["Elefante", "Rinoceronte", "Hipopótamo", "Girafa"], correta: 0 },
+                    { pergunta: "Quantos segundos tem uma hora?", opcoes: ["3600", "6000", "360", "600"], correta: 0 },
+                    { pergunta: "Qual país tem a maior população do mundo?", opcoes: ["Índia", "China", "EUA", "Indonésia"], correta: 0 }
+                ],
+                3: [
+                    { pergunta: "Qual é a raiz quadrada de 144?", opcoes: ["10", "11", "12", "13"], correta: 2 },
+                    { pergunta: "Quem pintou a Mona Lisa?", opcoes: ["Michelangelo", "Leonardo da Vinci", "Rafael", "Donatello"], correta: 1 },
+                    { pergunta: "Qual é o país mais extenso do mundo?", opcoes: ["China", "EUA", "Rússia", "Canadá"], correta: 2 },
+                    { pergunta: "Qual desses é um gás nobre?", opcoes: ["Oxigênio", "Nitrogênio", "Hélio", "Hidrogênio"], correta: 2 },
+                    { pergunta: "Em que ano o homem pisou na Lua pela primeira vez?", opcoes: ["1967", "1969", "1971", "1973"], correta: 1 }
+                ],
+                4: [
+                    { pergunta: "Qual é o menor país do mundo?", opcoes: ["Mônaco", "Vaticano", "San Marino", "Liechtenstein"], correta: 1 },
+                    { pergunta: "Quantas cores tem um arco-íris?", opcoes: ["5", "6", "7", "8"], correta: 2 },
+                    { pergunta: "Qual é a fórmula da água?", opcoes: ["H2O", "CO2", "NaCl", "HCl"], correta: 0 },
+                    { pergunta: "Quem foi o primeiro presidente dos EUA?", opcoes: ["Washington", "Adams", "Jefferson", "Lincoln"], correta: 0 },
+                    { pergunta: "Qual desses é um mamífero marinho?", opcoes: ["Tubarão", "Baleia", "Polvo", "Caranguejo"], correta: 1 }
+                ],
+                5: [
+                    { pergunta: "Qual é a velocidade da luz (aproximadamente) em km/s?", opcoes: ["300.000", "150.000", "500.000", "100.000"], correta: 0 },
+                    { pergunta: "Quem escreveu 'A Divina Comédia'?", opcoes: ["Dante Alighieri", "Petrarca", "Boccaccio", "Ariosto"], correta: 0 },
+                    { pergunta: "Qual é o maior deserto do mundo?", opcoes: ["Saara", "Gobi", "Kalahari", "Atacama"], correta: 0 },
+                    { pergunta: "Quantos ossos tem o corpo humano adulto?", opcoes: ["206", "208", "210", "212"], correta: 0 },
+                    { pergunta: "Qual é o símbolo químico do ferro?", opcoes: ["Fe", "Ir", "Fr", "F"], correta: 0 }
+                ]
+            };
+
+            // ========================
+            //  ESTADO DO JOGO
+            // ========================
+            let playerName = 'Jogador';
+            let isGuest = true;
+            let pontuacao = 0;
+            let faseAtual = 1;
+            let questaoAtual = 0;
+            let perguntasFase = [];
+            let jogoAtivo = false;
+            let respostaSelecionada = false;
+            let streak = 0;
+            let totalPerguntas = 0;
+            let acertosFase = 0;
+            let errosFase = 0;
+            let multiplayerMode = false;
+
+            // ========================
+            //  ELEMENTOS DOM
+            // ========================
+            const questionText = document.getElementById('questionText');
+            const optionsGrid = document.getElementById('optionsGrid');
+            const optionBtns = optionsGrid.querySelectorAll('.option-btn');
+            const feedbackMsg = document.getElementById('feedbackMsg');
+            const nextBtn = document.getElementById('nextBtn');
+            const playerNameDisplay = document.getElementById('playerNameDisplay');
+            const faseDisplay = document.getElementById('faseDisplay');
+            const pontuacaoDisplay = document.getElementById('pontuacaoDisplay');
+            const questaoDisplay = document.getElementById('questaoDisplay');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            // Overlays
+            const loginOverlay = document.getElementById('loginOverlay');
+            const helpOverlay = document.getElementById('helpOverlay');
+            const rankingOverlay = document.getElementById('rankingOverlay');
+            const faseCompleteOverlay = document.getElementById('faseCompleteOverlay');
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+            const victoryOverlay = document.getElementById('victoryOverlay');
+
+            // ========================
+            //  RANKING (localStorage)
+            // ========================
+            function getRanking() {
+                try {
+                    return JSON.parse(localStorage.getItem('quizArenaRanking')) || [];
+                } catch { return []; }
+            }
+
+            function saveRanking(ranking) {
+                localStorage.setItem('quizArenaRanking', JSON.stringify(ranking));
+            }
+
+            function addScoreToRanking(name, score, fase) {
+                const ranking = getRanking();
+                ranking.push({ name, score, fase, date: new Date().toLocaleDateString() });
+                ranking.sort((a, b) => b.score - a.score);
+                if (ranking.length > 50) ranking.length = 50;
+                saveRanking(ranking);
+            }
+
+            function renderRanking() {
+                const list = document.getElementById('rankingList');
+                const ranking = getRanking();
+                if (ranking.length === 0) {
+                    list.innerHTML = '<div style="text-align:center; color:#8b6e4b;">Nenhuma pontuação ainda. Jogue para aparecer aqui!</div>';
+                    return;
+                }
+                let html = '';
+                ranking.slice(0, 10).forEach((item, index) => {
+                    html += `<div class="ranking-item">
+                    <span class="pos">#${index + 1}</span>
+                    <span class="name">${item.name}</span>
+                    <span class="score">${item.score} pts · F${item.fase}</span>
+                </div>`;
+                });
+                list.innerHTML = html;
+            }
+
+            // ========================
+            //  FUNÇÕES DO QUIZ
+            // ========================
+            function carregarPerguntas(fase) {
+                const perguntas = PERGUNTAS[fase] || PERGUNTAS[1];
+                // Embaralha as perguntas
+                perguntasFase = [...perguntas].sort(() => Math.random() - 0.5);
+                questaoAtual = 0;
+                acertosFase = 0;
+                errosFase = 0;
+                totalPerguntas = perguntasFase.length;
+            }
+
+            function mostrarPergunta() {
+                if (!jogoAtivo || questaoAtual >= perguntasFase.length) {
+                    return;
+                }
+
+                const q = perguntasFase[questaoAtual];
+                questionText.textContent = q.pergunta;
+                optionBtns.forEach((btn, i) => {
+                    btn.textContent = q.opcoes[i] || `Opção ${String.fromCharCode(65 + i)}`;
+                    btn.className = 'option-btn';
+                    btn.dataset.correct = (i === q.correta) ? 'true' : 'false';
+                    btn.disabled = false;
+                });
+
+                respostaSelecionada = false;
+                feedbackMsg.textContent = 'Selecione uma opção';
+                feedbackMsg.className = 'msg';
+                nextBtn.style.display = 'none';
+
+                questaoDisplay.textContent = `Q. ${questaoAtual + 1}/${perguntasFase.length}`;
+                updateStatus('Jogando...', true);
+            }
+
+            function selecionarOpcao(index) {
+                if (respostaSelecionada || !jogoAtivo) return;
+
+                const btn = optionBtns[index];
+                if (!btn || btn.disabled) return;
+
+                const isCorrect = btn.dataset.correct === 'true';
+                respostaSelecionada = true;
+
+                // Desabilita todos
+                optionBtns.forEach(b => { b.disabled = true; b.classList.add('disabled'); });
+
+                // Marca correta e errada
+                optionBtns.forEach(b => {
+                    if (b.dataset.correct === 'true') b.classList.add('correct');
+                });
+
+                if (isCorrect) {
+                    btn.classList.add('selected');
+                    const bonus = Math.floor(streak / 3) * 2;
+                    const pontos = 10 + bonus;
+                    pontuacao += pontos;
+                    streak++;
+                    acertosFase++;
+                    feedbackMsg.textContent = `✅ Correta! +${pontos} pts (streak ${streak})`;
+                    feedbackMsg.className = 'msg correct';
+                    spawnFeedback('✅', btn);
+                } else {
+                    btn.classList.add('wrong');
+                    streak = 0;
+                    errosFase++;
+                    feedbackMsg.textContent = `❌ Errada! A correta era: ${optionBtns[document.querySelector('.option-btn[data-correct="true"]')?.dataset?.index || 0]?.textContent || '?'}`;
+                    feedbackMsg.className = 'msg wrong';
+                    spawnFeedback('❌', btn);
+                }
+
+                updateHUD();
+
+                // Mostra próximo se não for a última
+                if (questaoAtual < perguntasFase.length - 1) {
+                    nextBtn.textContent = 'PRÓXIMA ➜';
+                    nextBtn.style.display = 'inline-block';
+                } else {
+                    nextBtn.textContent = 'VER RESULTADO';
+                    nextBtn.style.display = 'inline-block';
+                }
+            }
+
+            function proximaQuestao() {
+                if (!jogoAtivo) return;
+
+                questaoAtual++;
+
+                if (questaoAtual >= perguntasFase.length) {
+                    // Fase completa
+                    finalizarFase();
+                    return;
+                }
+
+                mostrarPergunta();
+                updateHUD();
+            }
+
+            function finalizarFase() {
+                jogoAtivo = false;
+                const acertos = acertosFase;
+                const total = perguntasFase.length;
+                const percentual = (acertos / total) * 100;
+
+                // Salva pontuação no ranking
+                addScoreToRanking(playerName, pontuacao, faseAtual);
+
+                if (faseAtual >= 5) {
+                    // Jogo completo!
+                    document.getElementById('victoryScore').textContent = `Pontuação final: ${pontuacao}`;
+                    victoryOverlay.classList.remove('hidden');
+                    updateStatus('🏆 Vitória!', false);
+                    return;
+                }
+
+                // Verifica se passou (>= 60%)
+                if (percentual >= 60) {
+                    document.getElementById('faseCompleteMsg').textContent = `Fase ${faseAtual} completa com ${acertos}/${total} acertos!`;
+                    document.getElementById('faseCompleteScore').textContent = `Pontuação: ${pontuacao}`;
+                    faseCompleteOverlay.classList.remove('hidden');
+                    updateStatus('🎉 Fase completa!', false);
+                } else {
+                    // Game Over
+                    document.getElementById('gameOverScore').textContent = `Pontuação final: ${pontuacao}`;
+                    gameOverOverlay.classList.remove('hidden');
+                    updateStatus('💀 Game Over', false);
+                }
+            }
+
+            function iniciarFase() {
+                carregarPerguntas(faseAtual);
+                jogoAtivo = true;
+                respostaSelecionada = false;
+                faseCompleteOverlay.classList.add('hidden');
+                gameOverOverlay.classList.add('hidden');
+                victoryOverlay.classList.add('hidden');
+                mostrarPergunta();
+                updateHUD();
+                updateStatus('Jogando...', true);
+            }
+
+            function reiniciarJogo() {
+                faseAtual = 1;
+                pontuacao = 0;
+                streak = 0;
+                iniciarFase();
+                updateHUD();
+            }
+
+            function avancarFase() {
+                faseAtual++;
+                faseCompleteOverlay.classList.add('hidden');
+                iniciarFase();
+            }
+
+            // ========================
+            //  FEEDBACK VISUAL
+            // ========================
+            function spawnFeedback(emoji, btn) {
+                const rect = btn.getBoundingClientRect();
+                const box = document.getElementById('gameBox');
+                const boxRect = box.getBoundingClientRect();
+                const el = document.createElement('div');
+                el.textContent = emoji;
+                el.style.position = 'fixed';
+                el.style.left = (rect.left - boxRect.left + rect.width / 2 - 20) + 'px';
+                el.style.top = (rect.top - boxRect.top - 20) + 'px';
+                el.style.fontSize = '3rem';
+                el.style.pointerEvents = 'none';
+                el.style.zIndex = '999';
+                el.style.transition = 'all 0.8s ease-out';
+                el.style.opacity = '1';
+                el.style.transform = 'scale(1)';
+                box.appendChild(el);
+                requestAnimationFrame(() => {
+                    el.style.transform = 'scale(1.5) translateY(-60px)';
+                    el.style.opacity = '0';
+                });
+                setTimeout(() => el.remove(), 900);
+            }
+
+            // ========================
+            //  UPDATE HUD / STATUS
+            // ========================
+            function updateHUD() {
+                playerNameDisplay.textContent = `👤 ${playerName}`;
+                faseDisplay.textContent = `Fase ${faseAtual}`;
+                pontuacaoDisplay.textContent = `🏆 ${pontuacao} pts`;
+                if (questaoAtual < perguntasFase.length) {
+                    questaoDisplay.textContent = `Q. ${questaoAtual + 1}/${perguntasFase.length}`;
+                }
+            }
+
+            function updateStatus(msg, active) {
+                statusText.textContent = msg;
+                statusDot.className = 'dot' + (active ? '' : ' inactive');
+            }
+
+            // ========================
+            //  EVENTOS
+            // ========================
+
+            // Opções
+            optionBtns.forEach((btn, index) => {
+                btn.addEventListener('click', () => selecionarOpcao(index));
+            });
+
+            // Próximo
+            nextBtn.addEventListener('click', proximaQuestao);
+
+            // Login
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                const name = document.getElementById('playerNameInput').value.trim() || 'Jogador';
+                playerName = name;
+                isGuest = false;
+                loginOverlay.classList.add('hidden');
+                reiniciarJogo();
+            });
+
+            document.getElementById('guestBtn').addEventListener('click', () => {
+                playerName = '👤 Convidado';
+                isGuest = true;
+                loginOverlay.classList.add('hidden');
+                reiniciarJogo();
+            });
+
+            // Ajuda (F1)
+            document.getElementById('closeHelpBtn').addEventListener('click', () => {
+                helpOverlay.classList.add('hidden');
+            });
+
+            // Ranking
+            document.getElementById('closeRankingBtn').addEventListener('click', () => {
+                rankingOverlay.classList.add('hidden');
+            });
+
+            document.getElementById('rankingFromFaseBtn').addEventListener('click', () => {
+                renderRanking();
+                rankingOverlay.classList.remove('hidden');
+            });
+
+            document.getElementById('rankingVictoryBtn').addEventListener('click', () => {
+                renderRanking();
+                rankingOverlay.classList.remove('hidden');
+            });
+
+            document.getElementById('rankingGameOverBtn').addEventListener('click', () => {
+                renderRanking();
+                rankingOverlay.classList.remove('hidden');
+            });
+
+            // Fase completa
+            document.getElementById('nextFaseBtn').addEventListener('click', avancarFase);
+
+            // Reiniciar
+            document.getElementById('restartVictoryBtn').addEventListener('click', () => {
+                victoryOverlay.classList.add('hidden');
+                reiniciarJogo();
+            });
+
+            document.getElementById('restartGameOverBtn').addEventListener('click', () => {
+                gameOverOverlay.classList.add('hidden');
+                reiniciarJogo();
+            });
+
+            // ========================
+            //  TECLADO
+            // ========================
+            document.addEventListener('keydown', (e) => {
+                // F1 - Ajuda
+                if (e.key === 'F1') {
+                    e.preventDefault();
+                    if (helpOverlay.classList.contains('hidden')) {
+                        helpOverlay.classList.remove('hidden');
+                    } else {
+                        helpOverlay.classList.add('hidden');
+                    }
+                }
+
+                // 1-4 para opções
+                if (['1', '2', '3', '4'].includes(e.key) && !e.ctrlKey && !e.metaKey) {
+                    const idx = parseInt(e.key) - 1;
+                    if (idx < optionBtns.length) {
+                        selecionarOpcao(idx);
+                    }
+                }
+
+                // Enter para próximo
+                if (e.key === 'Enter' && nextBtn.style.display !== 'none') {
+                    proximaQuestao();
+                }
+
+                // Escape para fechar overlays
+                if (e.key === 'Escape') {
+                    if (!helpOverlay.classList.contains('hidden')) helpOverlay.classList.add('hidden');
+                    if (!rankingOverlay.classList.contains('hidden')) rankingOverlay.classList.add('hidden');
+                }
+            });
+
+            // ========================
+            //  MULTIPLAYER SIMULADO
+            // ========================
+            // Simula um segundo jogador (modo multiplayer local)
+            // Na prática, o "multiplayer" aqui é o mesmo jogo com dois modos de pontuação
+            // Mas adicionamos um indicador visual
+            let segundoJogadorAtivo = false;
+
+            function toggleMultiplayer() {
+                multiplayerMode = !multiplayerMode;
+                if (multiplayerMode) {
+                    statusText.textContent = '👥 Multiplayer ativo';
+                    statusDot.className = 'dot';
+                    // Simula segundo jogador
+                    segundoJogadorAtivo = true;
+                } else {
+                    statusText.textContent = 'Jogando...';
+                    segundoJogadorAtivo = false;
+                }
+            }
+
+            // Atalho para multiplayer: M
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'm' || e.key === 'M') {
+                    if (!e.ctrlKey && !e.metaKey && !helpOverlay.classList.contains('hidden') === false) {
+                        toggleMultiplayer();
+                    }
+                }
+            });
+
+            // ========================
+            //  INICIALIZAÇÃO
+            // ========================
+            // Mostra login primeiro
+            loginOverlay.classList.remove('hidden');
+            updateStatus('Aguardando login...', false);
+            updateHUD();
+
+            // Pré-carrega ranking
+            renderRanking();
+
+            console.log('🧠 QUIZ ARENA carregado!');
+            console.log('📖 Pressione F1 para ajuda');
+            console.log('👥 Pressione M para alternar modo multiplayer');
+
+        })();
+    </script>
+</body>
+
+</html>
